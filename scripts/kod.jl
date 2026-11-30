@@ -125,7 +125,7 @@ end
 
 # Zapis do pliku .data
 function save_data(data, filename)
-    folder = raw"C:\Users\aleks\Desktop\PWR\Numeryczne metody badania układów kwantowych\Pro_4_spin_structure_factor\data"
+    folder = raw"C:\Users\aleks\Desktop\PWR\Numeryczne metody badania układów kwantowych\Pro_5_Quantum_quench\data"
     filename *= ".data"
     filepath = joinpath(folder, filename)
     writedlm(filepath, data)
@@ -136,7 +136,7 @@ end
 function main()
     J = 1.0
     Delta = 1.0
-    mag = "all"
+    mag = :all
     #mag = 0
     PBC = true
 
@@ -148,9 +148,6 @@ function main()
     #prametry czasowe
     t_min = 0.0
     dt = 0.02
-    t_max = 3.0 * L # tak jak w isntrukcji
-    nt = round(Int, (t_max - t_min) / dt) + 1
-    t_values = collect(range(t_min, t_max, length=nt))
 
     bin_omega = 0.02 # bin na omegach 
 
@@ -163,6 +160,10 @@ function main()
         wektory_HS = diago_HS.vectors
 
         Sz_diag = gen_Sz_diag(L, baza_int)
+
+        t_max = 3.0 * L # tak jak w isntrukcji
+        nt = round(Int, (t_max - t_min) / dt) + 1
+        t_values = collect(range(t_min, t_max, length=nt))
 
         #Binowanie w osi omegi tak jak w porejkcie 4 
         omega_max = maximum(energie_HS) - minimum(energie_HS)
@@ -183,8 +184,8 @@ function main()
                 wektory_HP = diago_HP.vectors
 
                 #Stan podstawowy
-                E0_P = energie_P[1]
-                psi0 = ComplexF64.(wektory_P[:, 1])=
+                E0_HP = energie_HP[1]
+                psi0 = ComplexF64.(wektory_HP[:, 1])
 
                 psi0_HS = wektory_HS' * psi0 # stan początkowy w bazie energi własnych Hs - hamiltonianu bez zaburzenia
 
@@ -195,7 +196,7 @@ function main()
 
                 #Ewolucja czasowa
                 for (k, t) in enumerate(t_values)
-                    psi0_HS_t = psi0_HS .* exp.(-1im .* energie_S .* t) # ewolucja stanu poczatkowego w bazie energi wałsnych HS
+                    psi0_HS_t = psi0_HS .* exp.(-1im .* energie_HS .* t) # ewolucja stanu poczatkowego w bazie energi wałsnych HS
 
                     psi_t = wektory_HS * psi0_HS_t # powrót do bazy enrgi wałsnych HP
 
@@ -203,7 +204,7 @@ function main()
 
                     # Zapis lokalnych magnetyzacji
                     wyniki_Sz[k, 1] = t
-                    wyniki[k, 2:end] = Sz_t
+                    wyniki_Sz[k, 2:end] = Sz_t
 
                     # Magnetyzancja w przestrzeni pędów
                     for site in 1:L
@@ -216,7 +217,7 @@ function main()
                 end
                 q_nazwa = string(q)
                 #ZAPIS EWOLUCJA CZASOWEJ
-                save_data(wyniki, "Sz_quench_L$(L)_Delta$(Delta)_J$(J)_h$(h)_q$(q_nazwa)_mag$(mag)_PBC$(PBC)")
+                save_data(wyniki_Sz, "Sz_quench_L$(L)_Delta$(Delta)_J$(J)_h$(h)_q$(q_nazwa)_mag$(mag)_PBC$(PBC)")
                 #ZAPIS MAGNETYZACJI W PRZESTRZENI PĘDÓw
                 save_data(wyniki_qt, "Sq_t_L$(L)_Delta$(Delta)_J$(J)_h$(h)_q$(q_nazwa)_mag$(mag)_PBC$(PBC)")
 
